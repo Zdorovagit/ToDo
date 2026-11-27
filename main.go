@@ -7,7 +7,7 @@ import (
 
 func main() {
 
-	http.HandleFunc("/hello", WelcomeHandler)
+	http.HandleFunc("/", WelcomeHandler)
 
 	log.Fatal(http.ListenAndServe(":67", nil))
 }
