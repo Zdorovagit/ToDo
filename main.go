@@ -8,7 +8,7 @@ import (
 func main() {
 
 	http.HandleFunc("/", WelcomeHandler)
-	http.HandleFunc("GET /lists", handleGetLists)
-	http.HandleFunc("POST /lists/new", handleAddingLists)
+	http.HandleFunc("GET /tasks", handleGetLists)
+	http.HandleFunc("POST /tasks/new", handleAddingLists)
 	log.Fatal(http.ListenAndServe(":67", nil))
 }

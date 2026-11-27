@@ -38,5 +38,6 @@ func handleAddingLists(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
-	fmt.Fprintf(w, "so %v", data)
+
+	dbSimulation = append(dbSimulation, data)
 }
