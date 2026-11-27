@@ -1,11 +1,18 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 )
 
-var dbSimulation = make([]string, 0)
+type TodoItem struct {
+	Id   int    `json:"id"`
+	Name string `json:"name"`
+	Done bool   `json:"isdone"`
+}
+
+var dbSimulation = make([]TodoItem, 0)
 
 func WelcomeHandler(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintf(w, "Hello, this is to do list, use terminal to operate:\n")
@@ -25,5 +32,11 @@ func handleGetLists(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleAddingLists(w http.ResponseWriter, r *http.Request) {
-	dbSimulation = append(dbSimulation, "new list")
+	var data TodoItem
+	err := json.NewDecoder(r.Body).Decode(&data)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	fmt.Fprintf(w, "so %v", data)
 }
