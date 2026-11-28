@@ -7,7 +7,7 @@ import (
 
 func main() {
 
-	http.HandleFunc("GET /article", WelcomeHandler)
+	http.HandleFunc("GET /article", handleGreeting)
 	http.HandleFunc("GET /tasks", handleGetListOfTasks)
 	http.HandleFunc("POST /tasks/new", handleAddTask)
 	http.HandleFunc("DELETE /tasks/{id}", handleRemoveTask)
