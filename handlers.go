@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"strconv"
 )
 
 type TodoItem struct {
@@ -23,18 +24,18 @@ func WelcomeHandler(w http.ResponseWriter, r *http.Request) {
 	`)
 }
 
-func handleGetLists(w http.ResponseWriter, r *http.Request) {
+func handleGetListOfTasks(w http.ResponseWriter, r *http.Request) {
 	if len(dbSimulation) == 0 {
 		fmt.Fprint(w, "Nothing to list")
 		return
 	}
 
 	for _, task := range dbSimulation {
-		fmt.Fprintf(w, "%d\n%s\n%v", task.Id, task.Name, task.Done)
+		fmt.Fprintf(w, "%d\n%s\n%v\n", task.Id, task.Name, task.Done)
 	}
 }
 
-func handleAddingLists(w http.ResponseWriter, r *http.Request) {
+func handleAddTask(w http.ResponseWriter, r *http.Request) {
 	var data TodoItem
 	err := json.NewDecoder(r.Body).Decode(&data)
 	if err != nil {
@@ -43,4 +44,17 @@ func handleAddingLists(w http.ResponseWriter, r *http.Request) {
 	}
 
 	dbSimulation = append(dbSimulation, data)
+}
+
+func handleRemoveTask(w http.ResponseWriter, r *http.Request) {
+	var data, err = strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusNotFound)
+	}
+
+	for index, task := range dbSimulation {
+		if task.Id == data {
+			dbSimulation = append(dbSimulation[:index], dbSimulation[index+1:]...)
+		}
+	}
 }
