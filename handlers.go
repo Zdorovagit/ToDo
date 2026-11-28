@@ -28,7 +28,10 @@ func handleGetLists(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprint(w, "Nothing to list")
 		return
 	}
-	fmt.Fprintf(w, "%v", dbSimulation)
+
+	for _, task := range dbSimulation {
+		fmt.Fprintf(w, "%d\n%s\n%v", task.Id, task.Name, task.Done)
+	}
 }
 
 func handleAddingLists(w http.ResponseWriter, r *http.Request) {
