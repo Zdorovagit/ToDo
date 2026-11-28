@@ -58,3 +58,25 @@ func handleRemoveTask(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 }
+
+func handleUpdateTask(w http.ResponseWriter, r *http.Request) {
+	var desiredItem, err = strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusNotFound)
+		return
+	}
+
+	var data TodoItem
+	err = json.NewDecoder(r.Body).Decode(&data)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	for i := range dbSimulation {
+		if dbSimulation[i].Id == desiredItem {
+			dbSimulation[i] = data
+			return
+		}
+	}
+}
