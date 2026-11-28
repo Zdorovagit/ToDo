@@ -7,13 +7,18 @@ import (
 	"strconv"
 )
 
-type TodoItem struct {
+type todoItem struct {
 	Id   int    `json:"id"`
 	Name string `json:"name"`
 	Done bool   `json:"isdone"`
 }
 
-var dbSimulation = make([]TodoItem, 0)
+type change struct {
+	Name string `json:"name"`
+	Done bool   `json:"isdone"`
+}
+
+var dbSimulation = make([]todoItem, 0)
 
 func WelcomeHandler(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintf(w, "Hello, this is to do list, use terminal to operate:\n")
@@ -36,7 +41,7 @@ func handleGetListOfTasks(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleAddTask(w http.ResponseWriter, r *http.Request) {
-	var data TodoItem
+	var data todoItem
 	err := json.NewDecoder(r.Body).Decode(&data)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
@@ -66,7 +71,7 @@ func handleUpdateTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var data TodoItem
+	var data change
 	err = json.NewDecoder(r.Body).Decode(&data)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
@@ -75,8 +80,11 @@ func handleUpdateTask(w http.ResponseWriter, r *http.Request) {
 
 	for i := range dbSimulation {
 		if dbSimulation[i].Id == desiredItem {
-			dbSimulation[i] = data
+			dbSimulation[i].Name = data.Name
+			dbSimulation[i].Done = data.Done
 			return
 		}
 	}
+
+	http.Error(w, "Task not found", http.StatusNotFound)
 }
