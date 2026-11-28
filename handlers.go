@@ -20,13 +20,8 @@ type change struct {
 
 var dbSimulation = make([]todoItem, 0)
 
-func WelcomeHandler(w http.ResponseWriter, r *http.Request) {
+func handleGreeting(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintf(w, "Hello, this is to do list, use terminal to operate:\n")
-	fmt.Fprintf(w, `
-	GET lsit: /lists
-	Add new list: /lists/new
-	Delete specific list: /delete/list/id
-	`)
 }
 
 func handleGetListOfTasks(w http.ResponseWriter, r *http.Request) {
