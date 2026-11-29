@@ -13,5 +13,5 @@ func main() {
 	http.HandleFunc("DELETE /tasks/{id}", handleRemoveTask)
 	http.HandleFunc("PATCH /tasks/{id}", handleUpdateTask)
 
-	log.Fatal(http.ListenAndServe(":67", nil))
+	log.Fatal(http.ListenAndServe("0.0.0.0:67", nil))
 }
