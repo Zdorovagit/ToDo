@@ -1,4 +1,4 @@
-package main
+package handlers
 
 import (
 	"encoding/json"
@@ -7,24 +7,13 @@ import (
 	"strconv"
 )
 
-type todoItem struct {
-	Id   int    `json:"id"`
-	Name string `json:"name"`
-	Done bool   `json:"isdone"`
-}
-
-type change struct {
-	Name string `json:"name"`
-	Done bool   `json:"isdone"`
-}
-
 var dbSimulation = make([]todoItem, 0)
 
-func handleGreeting(w http.ResponseWriter, r *http.Request) {
+func HandleGreeting(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintf(w, "Hello, this is to do list, use terminal to operate:\n")
 }
 
-func handleGetListOfTasks(w http.ResponseWriter, r *http.Request) {
+func HandleGetListOfTasks(w http.ResponseWriter, r *http.Request) {
 	if len(dbSimulation) == 0 {
 		fmt.Fprint(w, "Nothing to list")
 		return
@@ -35,7 +24,7 @@ func handleGetListOfTasks(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func handleAddTask(w http.ResponseWriter, r *http.Request) {
+func HandleAddTask(w http.ResponseWriter, r *http.Request) {
 	var data todoItem
 	err := json.NewDecoder(r.Body).Decode(&data)
 	if err != nil {
@@ -46,7 +35,7 @@ func handleAddTask(w http.ResponseWriter, r *http.Request) {
 	dbSimulation = append(dbSimulation, data)
 }
 
-func handleRemoveTask(w http.ResponseWriter, r *http.Request) {
+func HandleRemoveTask(w http.ResponseWriter, r *http.Request) {
 	var data, err = strconv.Atoi(r.PathValue("id"))
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusNotFound)
@@ -59,7 +48,7 @@ func handleRemoveTask(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func handleUpdateTask(w http.ResponseWriter, r *http.Request) {
+func HandleUpdateTask(w http.ResponseWriter, r *http.Request) {
 	var desiredItem, err = strconv.Atoi(r.PathValue("id"))
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusNotFound)
