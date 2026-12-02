@@ -4,16 +4,19 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/Zdorovagit/ToDo/handlers"
+	hnd "github.com/Zdorovagit/ToDo/handlers"
 )
 
 func main() {
 
-	http.HandleFunc("GET /article", handlers.HandleGreeting)
-	http.HandleFunc("GET /tasks", handlers.HandleGetListOfTasks)
-	http.HandleFunc("POST /tasks/new", handlers.HandleAddTask)
-	http.HandleFunc("DELETE /tasks/{id}", handlers.HandleRemoveTask)
-	http.HandleFunc("PATCH /tasks/{id}", handlers.HandleUpdateTask)
+	hnd.Users["admin"] = "gaylord"
+
+	http.HandleFunc("GET /article", hnd.HandleGreeting)
+	http.HandleFunc("GET /tasks", hnd.HandleGetListOfTasks)
+	http.HandleFunc("POST /tasks/new", hnd.HandleAddTask)
+	http.HandleFunc("DELETE /tasks/{id}", hnd.HandleRemoveTask)
+	http.HandleFunc("PATCH /tasks/{id}", hnd.HandleUpdateTask)
+	http.HandleFunc("POST /login", hnd.HandleLogging)
 
 	log.Fatal(http.ListenAndServe("0.0.0.0:67", nil))
 }

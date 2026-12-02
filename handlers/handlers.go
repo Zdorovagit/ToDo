@@ -72,3 +72,20 @@ func HandleUpdateTask(w http.ResponseWriter, r *http.Request) {
 
 	http.Error(w, "Task not found", http.StatusNotFound)
 }
+
+func HandleLogging(w http.ResponseWriter, r *http.Request) {
+	var user User
+
+	err := json.NewDecoder(r.Body).Decode(&user)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+	}
+
+	if _, ok := Users[user.UserName]; !ok {
+		Users[user.UserName] = user.Password
+		fmt.Fprint(w, "registered user"+user.UserName)
+		return
+	}
+
+	fmt.Fprint(w, "Already has an account")
+}
