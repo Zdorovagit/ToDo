@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"os"
 	"strings"
 	"time"
 
@@ -22,7 +21,7 @@ type Claims struct {
 }
 
 func validSign() ([]byte, error) {
-	var secret = os.Getenv("JWT_SECRET")
+	var secret = "SuperSecretKey"
 
 	if secret == "" {
 		return nil, ErrKeyNotFound
@@ -74,6 +73,8 @@ func AuthRequired(next http.HandlerFunc) http.HandlerFunc {
 				http.Error(w, "Your token is expired, please refresh", http.StatusUnauthorized)
 				return
 			}
+			http.Error(w, "Invalid token", http.StatusUnauthorized)
+			return
 		}
 
 		next(w, r)

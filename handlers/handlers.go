@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
+
+	"github.com/Zdorovagit/ToDo/auth"
 )
 
 var dbSimulation = make([]todoItem, 0)
@@ -14,8 +16,12 @@ func HandleGreeting(w http.ResponseWriter, r *http.Request) {
 }
 
 func HandleGetListOfTasks(w http.ResponseWriter, r *http.Request) {
+
+	rows, err := db.Query()
+	w.Header().Set("Content-Type", "application/json")
+
 	if len(dbSimulation) == 0 {
-		fmt.Fprint(w, "Nothing to list")
+		json.NewEncoder(w).Encode([]todoItem{})
 		return
 	}
 
@@ -39,11 +45,13 @@ func HandleRemoveTask(w http.ResponseWriter, r *http.Request) {
 	var data, err = strconv.Atoi(r.PathValue("id"))
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusNotFound)
+		return
 	}
 
 	for index, task := range dbSimulation {
 		if task.Id == data {
 			dbSimulation = append(dbSimulation[:index], dbSimulation[index+1:]...)
+			return
 		}
 	}
 }
@@ -79,13 +87,29 @@ func HandleLogging(w http.ResponseWriter, r *http.Request) {
 	err := json.NewDecoder(r.Body).Decode(&user)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
 	}
 
 	if _, ok := Users[user.UserName]; !ok {
 		Users[user.UserName] = user.Password
-		fmt.Fprint(w, "registered user"+user.UserName)
+		fmt.Fprint(w, "registered user "+user.UserName)
+		token, err := auth.Creation(user.UserName)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+
+		err = json.NewEncoder(w).Encode(&token)
 		return
 	}
+
+	token, err := auth.Creation(user.UserName)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	err = json.NewEncoder(w).Encode(&token)
 
 	fmt.Fprint(w, "Already has an account")
 }
