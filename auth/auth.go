@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
@@ -21,7 +22,7 @@ type Claims struct {
 }
 
 func validSign() ([]byte, error) {
-	var secret = "SuperSecretKey"
+	var secret = os.Getenv("JWT_SECRET")
 
 	if secret == "" {
 		return nil, ErrKeyNotFound
