@@ -17,7 +17,7 @@ func HandleGreeting(w http.ResponseWriter, r *http.Request) {
 
 func HandleGetListOfTasks(w http.ResponseWriter, r *http.Request) {
 
-	rows, err := db.Query()
+	// rows, err := db.Query()
 	w.Header().Set("Content-Type", "application/json")
 
 	if len(dbSimulation) == 0 {
