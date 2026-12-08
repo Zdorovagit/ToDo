@@ -7,7 +7,6 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib"
 
 	"github.com/Zdorovagit/ToDo/auth"
-	db "github.com/Zdorovagit/ToDo/database"
 	hnd "github.com/Zdorovagit/ToDo/handlers"
 )
 
