@@ -8,15 +8,18 @@ import (
 
 	"github.com/Zdorovagit/ToDo/auth"
 	hnd "github.com/Zdorovagit/ToDo/handlers"
+	repo "github.com/Zdorovagit/ToDo/internal/todo/todo-repository"
+	todo "github.com/Zdorovagit/ToDo/internal/todo/todo-service"
 )
 
 func main() {
-	mux := http.NewServeMux()
-	db, err := db.Connect()
+	var db, err = repo.Connect()
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer db.Close()
+	mux := http.NewServeMux()
+
+	var todoHandle = todo.TodoService{Repo: repo.NewRepo(db)}
 
 	log.Println("Successful db connect")
 	mux.HandleFunc("GET /article", hnd.HandleGreeting)

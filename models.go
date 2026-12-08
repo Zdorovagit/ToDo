@@ -1,4 +1,4 @@
-package repository
+package main
 
 type User struct {
 	Id       int    `json:"id"`

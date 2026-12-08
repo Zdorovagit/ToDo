@@ -58,6 +58,7 @@ func (r *Repo) TasksToComplete() (*sql.Rows, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close()
 	return rows, nil
 }
 
@@ -66,5 +67,6 @@ func (r *Repo) CompletedTasks() (*sql.Rows, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close()
 	return rows, nil
 }
