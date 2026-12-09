@@ -10,6 +10,7 @@ import (
 	hnd "github.com/Zdorovagit/ToDo/handlers"
 	repo "github.com/Zdorovagit/ToDo/internal/todo/todo-repository"
 	todo "github.com/Zdorovagit/ToDo/internal/todo/todo-service"
+	route "github.com/Zdorovagit/ToDo/internal/todo/todo-transport"
 )
 
 func main() {
@@ -17,9 +18,12 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	mux := http.NewServeMux()
 
 	var todoHandle = todo.TodoService{Repo: repo.NewRepo(db)}
+
+	var todoRoute = route.NewRoute(&route.TodoTransport{TH: &todoHandle})
+
+	var mux = http.NewServeMux()
 
 	log.Println("Successful db connect")
 	mux.HandleFunc("GET /article", hnd.HandleGreeting)
@@ -29,5 +33,5 @@ func main() {
 	mux.HandleFunc("PATCH /tasks/{id}", auth.AuthRequired(hnd.HandleUpdateTask))
 	mux.HandleFunc("POST /login", hnd.HandleLogging)
 
-	log.Fatal(http.ListenAndServe("0.0.0.0:67", mux))
+	log.Fatal(http.ListenAndServe("0.0.0.0:67", todoRoute))
 }

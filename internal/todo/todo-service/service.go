@@ -7,18 +7,18 @@ import (
 type store interface {
 	GetTaskByName(name string) *sql.Row
 	CreateTask(name string) (sql.Result, error)
-	UpdateTask(name, newName string) (sql.Result, error)
+	UpdateTask(id int, newName string) (sql.Result, error)
 	DeleteTask(name string) (sql.Result, error)
 	TasksToComplete() (*sql.Rows, error)
 	CompletedTasks() (*sql.Rows, error)
 }
 
 type TodoService struct {
-	repo store
+	Repo store
 }
 
-func (t TodoService) HadleGetTaskByName(name string) (string, error) {
-	task := t.repo.GetTaskByName(name)
+func (t *TodoService) HadleGetTaskByName(name string) (string, error) {
+	task := t.Repo.GetTaskByName(name)
 	var result string
 
 	err := task.Scan(&result)
@@ -28,34 +28,34 @@ func (t TodoService) HadleGetTaskByName(name string) (string, error) {
 	return result, nil
 }
 
-func (t TodoService) HandlePostTask(name string) (sql.Result, error) {
-	res, err := t.repo.CreateTask(name)
+func (t *TodoService) HandlePostTask(name string) (sql.Result, error) {
+	res, err := t.Repo.CreateTask(name)
 	if err != nil {
 		return nil, err
 	}
 	return res, nil
 }
 
-func (t TodoService) HandleUpdateTask(name, newName string) (sql.Result, error) {
-	res, err := t.repo.UpdateTask(name, newName)
+func (t *TodoService) HandleUpdateTask(id int, newName string) (sql.Result, error) {
+	res, err := t.Repo.UpdateTask(id, newName)
 	if err != nil {
 		return nil, err
 	}
 	return res, nil
 }
 
-func (t TodoService) HandleDeleteTask(name string) (sql.Result, error) {
-	res, err := t.repo.DeleteTask(name)
+func (t *TodoService) HandleDeleteTask(name string) (sql.Result, error) {
+	res, err := t.Repo.DeleteTask(name)
 	if err != nil {
 		return nil, err
 	}
 	return res, nil
 }
 
-func (t TodoService) HandleGetHangingTasks() ([]string, error) {
+func (t *TodoService) HandleGetHangingTasks() ([]string, error) {
 	result := make([]string, 50)
 
-	rows, err := t.repo.TasksToComplete()
+	rows, err := t.Repo.TasksToComplete()
 	if err != nil {
 		return nil, err
 	}
@@ -68,10 +68,10 @@ func (t TodoService) HandleGetHangingTasks() ([]string, error) {
 	return result, nil
 }
 
-func (t TodoService) HandleGetCompletedTasks() ([]string, error) {
+func (t *TodoService) HandleGetCompletedTasks() ([]string, error) {
 	result := make([]string, 50)
 
-	rows, err := t.repo.CompletedTasks()
+	rows, err := t.Repo.CompletedTasks()
 	if err != nil {
 		return nil, err
 	}

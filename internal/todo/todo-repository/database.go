@@ -2,19 +2,18 @@ package repository
 
 import (
 	"database/sql"
-	"os"
 )
 
 type Repo struct {
 	db *sql.DB
 }
 
-func newRepo(db *sql.DB) *Repo {
+func NewRepo(db *sql.DB) *Repo {
 	return &Repo{db: db}
 }
 
 func Connect() (*sql.DB, error) {
-	db, err := sql.Open("pgx", os.Getenv("DATABASE_URL"))
+	db, err := sql.Open("pgx", "postgres://postgres:KakashkaAdmina228@localhost:6767/todo")
 	if err != nil {
 		return nil, err
 	}
@@ -37,8 +36,8 @@ func (r *Repo) CreateTask(name string) (sql.Result, error) {
 	return res, nil
 }
 
-func (r *Repo) UpdateTask(name, newName string) (sql.Result, error) {
-	res, err := r.db.Exec("UPDATE tasks SET name = $1 WHERE name = $2", newName, name)
+func (r *Repo) UpdateTask(id int, newName string) (sql.Result, error) {
+	res, err := r.db.Exec("UPDATE tasks SET name = $1 WHERE id = $2", newName, id)
 	if err != nil {
 		return nil, err
 	}
