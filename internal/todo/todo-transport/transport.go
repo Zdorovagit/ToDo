@@ -112,15 +112,15 @@ func (tt *TodoTransport) GetTasksDoneTrue(w http.ResponseWriter, r *http.Request
 
 	json.NewEncoder(w).Encode(response)
 }
-func NewRoute(th *TodoTransport) *http.ServeMux {
+func NewRoute(th *TodoTransport, AuthRequired func(next http.HandlerFunc) http.HandlerFunc) *http.ServeMux {
 	var route = http.NewServeMux()
 
-	route.HandleFunc("GET /tasks/{name}", th.GetTaskHandler)
-	route.HandleFunc("POST /tasks/new", th.PostTaskHandler)
-	route.HandleFunc("DELETE /tasks/{name}", th.DeleteTaskHandler)
-	route.HandleFunc("GET /tasks/update/{id}", th.PatchTaskHandler)
-	route.HandleFunc("GET /tasks/done-false", th.GetTasksDoneFalse)
-	route.HandleFunc("GET /tasks/done-true", th.GetTasksDoneTrue)
+	route.HandleFunc("GET /tasks/{name}", AuthRequired(th.GetTaskHandler))
+	route.HandleFunc("POST /tasks/new", AuthRequired(th.PostTaskHandler))
+	route.HandleFunc("DELETE /tasks/{name}", AuthRequired(th.DeleteTaskHandler))
+	route.HandleFunc("GET /tasks/update/{id}", AuthRequired(th.PatchTaskHandler))
+	route.HandleFunc("GET /tasks/done-false", AuthRequired(th.GetTasksDoneFalse))
+	route.HandleFunc("GET /tasks/done-true", AuthRequired(th.GetTasksDoneTrue))
 
 	return route
 }
