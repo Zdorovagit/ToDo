@@ -1,4 +1,4 @@
-package todotransport
+package todo
 
 import (
 	"database/sql"
@@ -112,7 +112,10 @@ func (tt *TodoTransport) GetTasksDoneTrue(w http.ResponseWriter, r *http.Request
 
 	json.NewEncoder(w).Encode(response)
 }
-func NewRoute(th *TodoTransport, AuthRequired func(next http.HandlerFunc) http.HandlerFunc) *http.ServeMux {
+
+type authMiddleware func(next http.HandlerFunc) http.HandlerFunc
+
+func NewTasksRoute(th *TodoTransport, AuthRequired authMiddleware) *http.ServeMux {
 	var route = http.NewServeMux()
 
 	route.HandleFunc("GET /tasks/{name}", AuthRequired(th.GetTaskHandler))

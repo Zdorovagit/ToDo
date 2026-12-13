@@ -1,5 +1,6 @@
 package models
 
+// Model for a user entity
 type User struct {
 	Id       int    `json:"id"`
 	Name     string `json:"user-name"`
@@ -7,6 +8,7 @@ type User struct {
 	Email    string `json:"email"`
 }
 
+// Model for a task entity
 type Task struct {
 	Id   int    `json:"id"`
 	Name string `json:"task-name"`

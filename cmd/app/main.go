@@ -8,8 +8,9 @@ import (
 
 	auth "github.com/Zdorovagit/ToDo/internal/auth"
 	repo "github.com/Zdorovagit/ToDo/internal/repository"
-	todo_service "github.com/Zdorovagit/ToDo/internal/todo/todo-service"
-	todo_route "github.com/Zdorovagit/ToDo/internal/todo/todo-transport"
+	todoSVC "github.com/Zdorovagit/ToDo/internal/todo/todo-service"
+	todoRoute "github.com/Zdorovagit/ToDo/internal/todo/todo-transport"
+	userSVC "github.com/Zdorovagit/ToDo/internal/user/user-service"
 )
 
 func main() {
@@ -17,11 +18,23 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-
-	var todoHandle = todo_service.TodoService{Repo: repo.NewRepo(db)}
-	var todoRoute = todo_route.NewRoute(&todo_route.TodoTransport{TH: &todoHandle},
-		auth.AuthRequired)
-
 	log.Println("Successful db connect")
+
+	var repositorEntry = repo.NewRepo(db)
+
+	var (
+		todoHandle = todoSVC.TodoService{Repo: repositorEntry}
+		todoRoute  = todoRoute.NewTasksRoute(&todoRoute.TodoTransport{TH: &todoHandle},
+			auth.AuthRequired)
+	)
+
+	var (
+		userHandler = userSVC.UserService{Repo: repositorEntry, TokenGen: auth.TokenGenerator}
+		// userRoute = userRoute.
+	)
+
+	rootMux := http.NewServeMux()
+	rootMux.Handle("/tasks", todoRoute)
+
 	log.Fatal(http.ListenAndServe("0.0.0.0:67", todoRoute))
 }
