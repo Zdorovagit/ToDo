@@ -4,7 +4,7 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/Zdorovagit/ToDo/Internal/models"
+	"github.com/Zdorovagit/ToDo/internal/models"
 )
 
 func (r *Repo) NewUser(name, password, email string) (sql.Result, error) {
@@ -31,9 +31,9 @@ func (r *Repo) NewUser(name, password, email string) (sql.Result, error) {
 func (r *Repo) LogIn(email, password string) (*models.User, error) {
 	var user = &models.User{}
 
-	row := r.db.QueryRow("SELECT id, user_name, email, password FROM users WHERE email = $1 AND password = $2",
+	row := r.db.QueryRow("SELECT name, email, password FROM users WHERE email = $1 AND password = $2",
 		email, password)
-	if err := row.Scan(&user.Id,
+	if err := row.Scan(
 		&user.Name,
 		&user.Email,
 		&user.Password); err != nil {

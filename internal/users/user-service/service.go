@@ -3,7 +3,7 @@ package users
 import (
 	"database/sql"
 
-	"github.com/Zdorovagit/ToDo/Internal/models"
+	"github.com/Zdorovagit/ToDo/internal/models"
 )
 
 type TokenGenerator func(username, email, password string) (string, error)

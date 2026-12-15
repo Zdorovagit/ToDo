@@ -121,7 +121,7 @@ func NewTasksRoute(th *TodoTransport, AuthRequired authMiddleware) *http.ServeMu
 	route.HandleFunc("GET /tasks/{name}", AuthRequired(th.GetTaskHandler))
 	route.HandleFunc("POST /tasks/new", AuthRequired(th.PostTaskHandler))
 	route.HandleFunc("DELETE /tasks/{name}", AuthRequired(th.DeleteTaskHandler))
-	route.HandleFunc("GET /tasks/update/{id}", AuthRequired(th.PatchTaskHandler))
+	route.HandleFunc("PATCH /tasks/update/{id}", AuthRequired(th.PatchTaskHandler))
 	route.HandleFunc("GET /tasks/done-false", AuthRequired(th.GetTasksDoneFalse))
 	route.HandleFunc("GET /tasks/done-true", AuthRequired(th.GetTasksDoneTrue))
 

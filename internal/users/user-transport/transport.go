@@ -6,14 +6,14 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/Zdorovagit/ToDo/Internal/models"
+	"github.com/Zdorovagit/ToDo/internal/models"
 )
 
 type TokenGenerator func(username, password, email string) (string, error)
 
 type UserHandler interface {
 	Logging(email, password string) (string, error)
-	NewUser(name, password, email string) (sql.Result, error)
+	Register(username, password, email string) (sql.Result, error)
 }
 
 type UserTransport struct {
@@ -28,7 +28,7 @@ func (ut *UserTransport) HandleLogIn(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token, err := ut.UH.Logging(user.Name, user.Email)
+	token, err := ut.UH.Logging(user.Email, user.Password)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -51,7 +51,7 @@ func (ut *UserTransport) HandleRegistration(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	res, err := ut.UH.NewUser(user.Name, user.Password, user.Email)
+	res, err := ut.UH.Register(user.Name, user.Password, user.Email)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
