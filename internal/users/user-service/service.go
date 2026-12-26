@@ -6,7 +6,7 @@ import (
 	"github.com/Zdorovagit/ToDo/internal/models"
 )
 
-type TokenGenerator func(username, email, password string) (string, error)
+type TokenGenerator func(username string) (string, error)
 
 type store interface {
 	NewUser(name, password, email string) (sql.Result, error)
@@ -32,7 +32,7 @@ func (u *UserService) Logging(email, password string) (string, error) {
 		return "", err
 	}
 
-	token, err := u.TokenGen(user.Name, user.Email, user.Password)
+	token, err := u.TokenGen(user.Name)
 	if err != nil {
 		return "", err
 	}

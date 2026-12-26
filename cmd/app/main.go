@@ -27,7 +27,7 @@ func main() {
 
 	var (
 		todoHandle = todoSVC.TodoService{Repo: repository}
-		todoRoute  = todoRoute.NewTasksRoute(&todoRoute.TodoTransport{TH: &todoHandle},
+		todoRoute  = todoRoute.NewTasksRoute(&todoRoute.TodoTransport{TH: &todoHandle, TokenParse: auth.Parse},
 			auth.AuthRequired)
 	)
 

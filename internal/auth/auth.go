@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Zdorovagit/ToDo/internal/models"
+
 	"github.com/golang-jwt/jwt/v5"
 )
 
@@ -14,14 +16,6 @@ var (
 	ErrKeyNotFound  = errors.New("Key was not found")
 	ErrInvalidToken = errors.New("Invalid Token")
 )
-
-// A set of required data for generating a valid token
-type Claims struct {
-	UserName string `json:"username"`
-	Password string `json:"password"`
-	Email    string `json:"email"`
-	jwt.RegisteredClaims
-}
 
 // Function that checks the .env file and returns a key.
 //
@@ -43,13 +37,11 @@ func validSign() ([]byte, error) {
 // First it takes time it started and specifies all needed Claims.
 // Then procceeds to take a key throug validSign() function.
 // After function created a token and signs it and checks for errors.
-func TokenGenerator(username, email, password string) (string, error) {
+func TokenGenerator(username string) (string, error) {
 	var now = time.Now()
 
-	var claims = Claims{
+	var claims = &models.Claims{
 		UserName: username,
-		Email:    email,
-		Password: password,
 
 		RegisteredClaims: jwt.RegisteredClaims{
 			IssuedAt:  jwt.NewNumericDate(now),
@@ -75,11 +67,11 @@ func TokenGenerator(username, email, password string) (string, error) {
 // Function provides a simple, straight forward parsing mechanism for token.
 //
 // It checks for token to have a proper crypting method, valid expiration date and for claims` throughness.
-func Parser(token string) error {
-	claims := &Claims{}
+func Parse(token string) (*models.Claims, error) {
+	claims := &models.Claims{}
 	parsedToken, err := jwt.ParseWithClaims(token, claims,
 		func(key *jwt.Token) (any, error) {
-			if key.Method != jwt.SigningMethodHS256 {
+			if key.Method.Alg() != jwt.SigningMethodHS256.Alg() {
 				return nil, fmt.Errorf("Unfamiliar signing method %v", key.Method)
 			}
 
@@ -87,17 +79,17 @@ func Parser(token string) error {
 		}, jwt.WithExpirationRequired(), jwt.WithValidMethods([]string{"HS256"}))
 
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	if !parsedToken.Valid {
-		return ErrInvalidToken
+		return nil, ErrInvalidToken
 	}
-	if claims.UserName == "" || claims.Email == "" || claims.Password == "" {
-		return ErrInvalidToken
+	if claims.UserName == "" {
+		return nil, ErrInvalidToken
 	}
 
-	return nil
+	return claims, nil
 }
 
 // Middleware function that checks request header.
@@ -117,7 +109,7 @@ func AuthRequired(next http.HandlerFunc) http.HandlerFunc {
 
 		token := strings.TrimPrefix(authHeader, "Bearer ")
 
-		if err := Parser(token); err != nil {
+		if _, err := Parse(token); err != nil {
 			if errors.Is(err, jwt.ErrTokenExpired) {
 				http.Error(w, "Your token is expired, please refresh", http.StatusUnauthorized)
 				return

@@ -1,0 +1,16 @@
+CREATE TABLE IF NOT EXISTS users (
+    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name VARCHAR(50),
+    email VARCHAR(50) UNIQUE,
+    password VARCHAR(60)
+);
+
+CREATE TABLE IF NOT EXISTS tasks (
+    id INT PRIMARY KEY,
+    name VARCHAR(50),
+    isdone BOOLEAN DEFAULT FALSE,
+    user_id INT,
+    FOREIGN KEY (user_id)
+        REFERENCES users(id)
+        ON DELETE CASCADE
+);
