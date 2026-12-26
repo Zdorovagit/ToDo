@@ -1,4 +1,4 @@
-#GO-based TODO app
+# GO-based TODO app
 
 A simple GO-based pet-project aimed to pratice such skills as:
     1. HTTP REST Api for managing client-server connection
