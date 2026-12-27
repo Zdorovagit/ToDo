@@ -22,3 +22,7 @@ type Claims struct {
 	UserName string `json:"username"`
 	jwt.RegisteredClaims
 }
+
+type ConetextClaims struct {
+	CtxClaims string
+}

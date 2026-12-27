@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -109,7 +110,8 @@ func AuthRequired(next http.HandlerFunc) http.HandlerFunc {
 
 		token := strings.TrimPrefix(authHeader, "Bearer ")
 
-		if _, err := Parse(token); err != nil {
+		claims, err := Parse(token)
+		if err != nil {
 			if errors.Is(err, jwt.ErrTokenExpired) {
 				http.Error(w, "Your token is expired, please refresh", http.StatusUnauthorized)
 				return
@@ -117,8 +119,9 @@ func AuthRequired(next http.HandlerFunc) http.HandlerFunc {
 			http.Error(w, err.Error(), http.StatusUnauthorized)
 			return
 		}
+		newContext := context.WithValue(context.Background(), models.ConetextClaims{CtxClaims: "claims"}, claims)
 
-		next(w, r)
+		next(w, r.WithContext(newContext))
 
 	}
 }

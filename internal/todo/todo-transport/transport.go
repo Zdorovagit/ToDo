@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
-	"strings"
 
 	"github.com/Zdorovagit/ToDo/internal/models"
 )
@@ -20,19 +19,11 @@ type TodoHadler interface {
 }
 
 type TodoTransport struct {
-	TH         TodoHadler
-	TokenParse func(token string) (*models.Claims, error)
+	TH TodoHadler
 }
 
 func (tt *TodoTransport) GetAllTasksHandler(w http.ResponseWriter, r *http.Request) {
-	authHeader := r.Header.Get("Authorization")
-	token := strings.TrimPrefix(authHeader, "Bearer ")
-
-	claims, err := tt.TokenParse(token)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
+	var claims = r.Context().Value(models.ConetextClaims{CtxClaims: "claims"}).(*models.Claims)
 
 	taskList, err := tt.TH.HadleGetAllTasks(claims.UserName)
 	if err != nil {
@@ -54,18 +45,7 @@ func (tt *TodoTransport) PostTaskHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	authHeader := r.Header.Get("Authorization")
-	token := strings.TrimPrefix(authHeader, "Bearer ")
-
-	claims, err := tt.TokenParse(token)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-	if claims == nil {
-		http.Error(w, "Empty token claims", http.StatusUnauthorized)
-		return
-	}
+	var claims = r.Context().Value(models.ConetextClaims{CtxClaims: "claims"}).(*models.Claims)
 	data.UserName = claims.UserName
 
 	response, err := tt.TH.HandlePostTask(data.Id, data.UserName, data.Name)
