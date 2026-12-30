@@ -1,8 +1,8 @@
 package repository
 
 import (
-	"database/sql"
 	"errors"
+	"fmt"
 
 	"github.com/Zdorovagit/ToDo/internal/models"
 )
@@ -11,7 +11,7 @@ import (
 //
 // Takes a username as a parameter from JWT token to pass it to the subquery that takes id of user
 // by comparing given and stored name
-func (r *Repo) GetAllTasks(name string) ([]models.Task, error) {
+func (r *Repo) TakeTask(name string) ([]models.Task, error) {
 	tasks, err := r.db.Query(`
 	SELECT t.id, t.name, t.isdone
 	FROM tasks t
@@ -37,7 +37,7 @@ func (r *Repo) GetAllTasks(name string) ([]models.Task, error) {
 	return taskList, nil
 }
 
-func (r *Repo) CreateTask(id int, user_name, name string) (sql.Result, error) {
+func (r *Repo) NewTask(id int, user_name, name string) (string, error) {
 	res, err := r.db.Exec(`
 	WITH id_of_user AS (
 	SELECT id
@@ -47,21 +47,43 @@ func (r *Repo) CreateTask(id int, user_name, name string) (sql.Result, error) {
 	SELECT $2, $3, id
 	FROM id_of_user`, user_name, id, name)
 	if err != nil {
-		return nil, err
+		return "", err
 	}
 
 	rowsAffected, err := res.RowsAffected()
 	if err != nil {
-		return nil, err
+		return "", err
 	}
 
 	if rowsAffected == 0 {
-		return nil, errors.New("user with this email already exists")
+		return "", errors.New("user with this email already exists")
 	}
-	return res, nil
+	return fmt.Sprintf("Task \"%s\" is created", name), nil
 }
 
-func (r *Repo) UpdateTask(name, newName, userName string) (sql.Result, error) {
+func (r *Repo) RemoveTask(name, userName string) (string, error) {
+	res, err := r.db.Exec(`
+	DELETE FROM tasks t 
+	USING users u
+	WHERE t.name = $1 AND u.name = $2 AND t.user_id = u.id`, name, userName)
+
+	if err != nil {
+		return "", err
+	}
+
+	rowsAffected, err := res.RowsAffected()
+	if err != nil {
+		return "", err
+	}
+
+	if rowsAffected == 0 {
+		return "", errors.New("user with this email already exists")
+	}
+
+	return fmt.Sprintf("Task \"%s\" is removed", name), nil
+}
+
+func (r *Repo) UpdateTask(name, newName, userName string) (string, error) {
 	res, err := r.db.Exec(`
 	WITH user_id AS (
 	SELECT id
@@ -72,43 +94,45 @@ func (r *Repo) UpdateTask(name, newName, userName string) (sql.Result, error) {
 	FROM user_id
 	WHERE t.user_id = user_id.id AND t.name = $2`, newName, name, userName)
 	if err != nil {
-		return nil, err
+		return "", err
 	}
 
 	rowsAffected, err := res.RowsAffected()
 	if err != nil {
-		return nil, err
+		return "", err
 	}
 
 	if rowsAffected == 0 {
-		return nil, errors.New("user with this email already exists")
+		return "", errors.New("user with this email already exists")
 	}
-	return res, nil
+	return fmt.Sprintf("Task name \"%s\" has changed to \"%s\"", name, newName), nil
 }
 
-func (r *Repo) DeleteTask(name, userName string) (sql.Result, error) {
-	res, err := r.db.Exec(`
-	DELETE FROM tasks t 
-	USING users u
-	WHERE t.name = $1 AND u.name = $2 AND t.user_id = u.id`, name, userName)
-
+func (r *Repo) SetTaskDone(name, userName string, isdone bool) (string, error) {
+	set, err := r.db.Exec(`WITH user_id AS (
+	SELECT id
+	FROM users u
+	WHERE u.name = $3
+	)
+	UPDATE tasks t SET isdone = $1 
+	FROM user_id
+	WHERE t.user_id = user_id.id AND t.name = $2`, isdone, name, userName)
 	if err != nil {
-		return nil, err
+		return "", err
 	}
 
-	rowsAffected, err := res.RowsAffected()
+	rowsAffected, err := set.RowsAffected()
 	if err != nil {
-		return nil, err
+		return "", err
 	}
 
 	if rowsAffected == 0 {
-		return nil, errors.New("user with this email already exists")
+		return "", errors.New("user with this email already exists")
 	}
-
-	return res, nil
+	return fmt.Sprintf("Task \"%s\" is done: %v", name, isdone), nil
 }
 
-func (r *Repo) TasksToComplete(userName string) ([]models.Task, error) {
+func (r *Repo) TakeUndoneTasks(userName string) ([]models.Task, error) {
 	undoneTasks, err := r.db.Query(`
 	Select t.id, t.name, t.isdone 
 	FROM tasks t
@@ -134,7 +158,7 @@ func (r *Repo) TasksToComplete(userName string) ([]models.Task, error) {
 	return undoneTasksList, nil
 }
 
-func (r *Repo) CompletedTasks(userName string) ([]models.Task, error) {
+func (r *Repo) TakeDoneTasks(userName string) ([]models.Task, error) {
 	doneTasks, err := r.db.Query(`
 	Select t.id, t.name, t.isdone  
 	FROM tasks t

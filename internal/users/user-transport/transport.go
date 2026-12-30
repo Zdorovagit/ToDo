@@ -12,7 +12,7 @@ import (
 type TokenGenerator func(username, password, email string) (string, error)
 
 type UserHandler interface {
-	Logging(email, password string) (string, error)
+	LogIn(email, password string) (string, error)
 	Register(username, password, email string) (sql.Result, error)
 }
 
@@ -28,14 +28,14 @@ func (ut *UserTransport) HandleLogIn(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token, err := ut.UH.Logging(user.Email, user.Password)
+	token, err := ut.UH.LogIn(user.Email, user.Password)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
-	var success = fmt.Sprintf("Successful logging, welcome back, %s, your personal token for another 15 minutes: %s",
-		user.Name, token)
+	var success = fmt.Sprintf("Successful logging, welcome back, your personal token for another 15 minutes: %s",
+		token)
 	err = json.NewEncoder(w).Encode(success)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)

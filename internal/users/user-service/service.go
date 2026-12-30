@@ -10,7 +10,7 @@ type TokenGenerator func(username string) (string, error)
 
 type store interface {
 	NewUser(name, password, email string) (sql.Result, error)
-	LogIn(email, password string) (*models.User, error)
+	TakeUser(email, password string) (*models.User, error)
 }
 
 type UserService struct {
@@ -26,8 +26,8 @@ func (u *UserService) Register(username, password, email string) (sql.Result, er
 	return res, nil
 }
 
-func (u *UserService) Logging(email, password string) (string, error) {
-	user, err := u.Repo.LogIn(email, password)
+func (u *UserService) LogIn(email, password string) (string, error) {
+	user, err := u.Repo.TakeUser(email, password)
 	if err != nil {
 		return "", err
 	}

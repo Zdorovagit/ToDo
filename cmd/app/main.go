@@ -49,6 +49,7 @@ func main() {
 
 func NewCors() *cors.Cors {
 	return cors.New(cors.Options{
+		AllowedHeaders: []string{"Authorization, Content-Type: application/json"},
 		AllowedOrigins: []string{"localhost:67"},
 		AllowedMethods: []string{"GET", "POST", "DELETE"},
 	})

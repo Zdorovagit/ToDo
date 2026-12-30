@@ -28,7 +28,7 @@ func (r *Repo) NewUser(name, password, email string) (sql.Result, error) {
 	return res, nil
 }
 
-func (r *Repo) LogIn(email, password string) (*models.User, error) {
+func (r *Repo) TakeUser(email, password string) (*models.User, error) {
 	var user = &models.User{}
 
 	row := r.db.QueryRow("SELECT name, email, password FROM users WHERE email = $1 AND password = $2",

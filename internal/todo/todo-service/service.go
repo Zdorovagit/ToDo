@@ -1,7 +1,6 @@
 package todo
 
 import (
-	"database/sql"
 	"errors"
 	"log"
 
@@ -9,12 +8,13 @@ import (
 )
 
 type store interface {
-	GetAllTasks(name string) ([]models.Task, error)
-	CreateTask(id int, user_name, name string) (sql.Result, error)
-	UpdateTask(name, newName, userName string) (sql.Result, error)
-	DeleteTask(name, userName string) (sql.Result, error)
-	TasksToComplete(userName string) ([]models.Task, error)
-	CompletedTasks(userName string) ([]models.Task, error)
+	TakeTask(name string) ([]models.Task, error)
+	NewTask(id int, user_name, name string) (string, error)
+	RemoveTask(name, userName string) (string, error)
+	UpdateTask(name, newName, userName string) (string, error)
+	SetTaskDone(name, userName string, isdone bool) (string, error)
+	TakeUndoneTasks(userName string) ([]models.Task, error)
+	TakeDoneTasks(userName string) ([]models.Task, error)
 }
 
 type TodoService struct {
@@ -23,8 +23,11 @@ type TodoService struct {
 
 // Takes all retrieved tasks from db and formats it into a slice of tasks.
 // Catches and throws err into the transport layer to display it.
-func (t *TodoService) HadleGetAllTasks(name string) ([]models.Task, error) {
-	tasks, err := t.Repo.GetAllTasks(name)
+func (t *TodoService) GetAllTasks(name string) ([]models.Task, error) {
+	if len(name) < 1 {
+		return nil, errors.New("Task without name")
+	}
+	tasks, err := t.Repo.TakeTask(name)
 	log.Println(tasks)
 	if err != nil {
 		return nil, err
@@ -34,36 +37,58 @@ func (t *TodoService) HadleGetAllTasks(name string) ([]models.Task, error) {
 }
 
 // Creates new task, taking its name from request and username from parsed token
-func (t *TodoService) HandlePostTask(id int, user_name, name string) (sql.Result, error) {
+func (t *TodoService) PostTask(id int, user_name, name string) (string, error) {
 	if len(name) < 1 {
-		return nil, errors.New("task without name")
+		return "", errors.New("Task without name")
 	}
-	res, err := t.Repo.CreateTask(id, user_name, name)
+	res, err := t.Repo.NewTask(id, user_name, name)
 	if err != nil {
-		return nil, err
+		return "", err
 	}
 	return res, nil
 }
 
-func (t *TodoService) HandleUpdateTask(name, newName, userName string) (sql.Result, error) {
+func (t *TodoService) DeleteTask(name, userName string) (string, error) {
+	if len(name) < 1 {
+		return "", errors.New("Task without name")
+	}
+	res, err := t.Repo.RemoveTask(name, userName)
+	if err != nil {
+		return "", err
+	}
+	return res, nil
+}
+
+func (t *TodoService) UpdateTaskName(name, newName, userName string) (string, error) {
+	switch {
+	case len(name) < 1:
+		return "", errors.New("Task without name")
+	case len(newName) < 1:
+		return "", errors.New("Cannot change name to none")
+	}
 	res, err := t.Repo.UpdateTask(name, newName, userName)
 	if err != nil {
-		return nil, err
+		return "", err
 	}
 	return res, nil
 }
 
-func (t *TodoService) HandleDeleteTask(name, userName string) (sql.Result, error) {
-	res, err := t.Repo.DeleteTask(name, userName)
+func (t *TodoService) UpdateTaskDone(name, userName string, isdone bool) (string, error) {
+	if len(name) < 1 {
+		return "", errors.New("Task without name")
+	}
+
+	res, err := t.Repo.SetTaskDone(name, userName, isdone)
 	if err != nil {
-		return nil, err
+		return "", err
 	}
+
 	return res, nil
 }
 
-func (t *TodoService) HandleGetHangingTasks(userName string) ([]models.Task, error) {
+func (t *TodoService) GetUndoneTasks(userName string) ([]models.Task, error) {
 
-	undoneTasks, err := t.Repo.TasksToComplete(userName)
+	undoneTasks, err := t.Repo.TakeUndoneTasks(userName)
 	if err != nil {
 		return nil, err
 	}
@@ -71,8 +96,8 @@ func (t *TodoService) HandleGetHangingTasks(userName string) ([]models.Task, err
 	return undoneTasks, nil
 }
 
-func (t *TodoService) HandleGetCompletedTasks(userName string) ([]models.Task, error) {
-	doneTasks, err := t.Repo.TasksToComplete(userName)
+func (t *TodoService) GetDoneTasks(userName string) ([]models.Task, error) {
+	doneTasks, err := t.Repo.TakeDoneTasks(userName)
 	if err != nil {
 		return nil, err
 	}
