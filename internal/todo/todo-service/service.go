@@ -11,10 +11,10 @@ import (
 type store interface {
 	GetAllTasks(name string) ([]models.Task, error)
 	CreateTask(id int, user_name, name string) (sql.Result, error)
-	UpdateTask(id int, newName string) (sql.Result, error)
-	DeleteTask(name string) (sql.Result, error)
-	TasksToComplete() (*sql.Rows, error)
-	CompletedTasks() (*sql.Rows, error)
+	UpdateTask(name, newName, userName string) (sql.Result, error)
+	DeleteTask(name, userName string) (sql.Result, error)
+	TasksToComplete(userName string) ([]models.Task, error)
+	CompletedTasks(userName string) ([]models.Task, error)
 }
 
 type TodoService struct {
@@ -33,6 +33,7 @@ func (t *TodoService) HadleGetAllTasks(name string) ([]models.Task, error) {
 	return tasks, nil
 }
 
+// Creates new task, taking its name from request and username from parsed token
 func (t *TodoService) HandlePostTask(id int, user_name, name string) (sql.Result, error) {
 	if len(name) < 1 {
 		return nil, errors.New("task without name")
@@ -44,50 +45,37 @@ func (t *TodoService) HandlePostTask(id int, user_name, name string) (sql.Result
 	return res, nil
 }
 
-func (t *TodoService) HandleUpdateTask(id int, newName string) (sql.Result, error) {
-	res, err := t.Repo.UpdateTask(id, newName)
+func (t *TodoService) HandleUpdateTask(name, newName, userName string) (sql.Result, error) {
+	res, err := t.Repo.UpdateTask(name, newName, userName)
 	if err != nil {
 		return nil, err
 	}
 	return res, nil
 }
 
-func (t *TodoService) HandleDeleteTask(name string) (sql.Result, error) {
-	res, err := t.Repo.DeleteTask(name)
+func (t *TodoService) HandleDeleteTask(name, userName string) (sql.Result, error) {
+	res, err := t.Repo.DeleteTask(name, userName)
 	if err != nil {
 		return nil, err
 	}
 	return res, nil
 }
 
-func (t *TodoService) HandleGetHangingTasks() ([]string, error) {
-	result := make([]string, 50)
+func (t *TodoService) HandleGetHangingTasks(userName string) ([]models.Task, error) {
 
-	rows, err := t.Repo.TasksToComplete()
+	undoneTasks, err := t.Repo.TasksToComplete(userName)
 	if err != nil {
 		return nil, err
 	}
 
-	for rows.Next() {
-		if err = rows.Scan(result); err != nil {
-			return nil, err
-		}
-	}
-	return result, nil
+	return undoneTasks, nil
 }
 
-func (t *TodoService) HandleGetCompletedTasks() ([]string, error) {
-	result := make([]string, 50)
-
-	rows, err := t.Repo.CompletedTasks()
+func (t *TodoService) HandleGetCompletedTasks(userName string) ([]models.Task, error) {
+	doneTasks, err := t.Repo.TasksToComplete(userName)
 	if err != nil {
 		return nil, err
 	}
 
-	for rows.Next() {
-		if err = rows.Scan(result); err != nil {
-			return nil, err
-		}
-	}
-	return result, nil
+	return doneTasks, nil
 }
