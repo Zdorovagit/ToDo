@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/Zdorovagit/ToDo/internal/models"
+	"github.com/Zdorovagit/ToDo/core/models"
 )
 
 // Retrievs all tasks that user has.

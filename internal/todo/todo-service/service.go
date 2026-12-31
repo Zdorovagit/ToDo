@@ -4,7 +4,7 @@ import (
 	"errors"
 	"log"
 
-	"github.com/Zdorovagit/ToDo/internal/models"
+	"github.com/Zdorovagit/ToDo/core/models"
 )
 
 type store interface {

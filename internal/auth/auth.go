@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Zdorovagit/ToDo/internal/models"
+	"github.com/Zdorovagit/ToDo/core/models"
 
 	"github.com/golang-jwt/jwt/v5"
 )

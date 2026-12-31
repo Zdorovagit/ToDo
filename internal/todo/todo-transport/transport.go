@@ -5,7 +5,7 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/Zdorovagit/ToDo/internal/models"
+	"github.com/Zdorovagit/ToDo/core/models"
 )
 
 type TodoHandler interface {

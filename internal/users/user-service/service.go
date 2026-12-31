@@ -7,7 +7,8 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
-	"github.com/Zdorovagit/ToDo/internal/models"
+	errCore "github.com/Zdorovagit/ToDo/core/errors"
+	"github.com/Zdorovagit/ToDo/core/models"
 )
 
 type TokenGenerator func(username string) (string, error)
@@ -27,13 +28,12 @@ func (u *UserService) Register(username, password, email string) (sql.Result, er
 
 	switch {
 	case len(username) < 1:
-		errsList = append(errsList, errors.New("User must have a name"))
+		errsList = append(errsList, errCore.ErrInvalidNewUsername)
 	case len(password) < 8:
 	case !strings.ContainsAny(password, "123456789"):
-		errsList = append(errsList, errors.New(`User must have a password longer than 8 characters
-		and have numbers in it`))
+		errsList = append(errsList, errCore.ErrInvalidNewPassword)
 	case len(email) < 1:
-		errsList = append(errsList, errors.New("User must have an email"))
+		errsList = append(errsList, errCore.ErrInvalidEmail)
 	}
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
