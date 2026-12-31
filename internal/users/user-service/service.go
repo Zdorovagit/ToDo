@@ -2,6 +2,10 @@ package users
 
 import (
 	"database/sql"
+	"errors"
+	"strings"
+
+	"golang.org/x/crypto/bcrypt"
 
 	"github.com/Zdorovagit/ToDo/internal/models"
 )
@@ -19,10 +23,29 @@ type UserService struct {
 }
 
 func (u *UserService) Register(username, password, email string) (sql.Result, error) {
-	res, err := u.Repo.NewUser(username, password, email)
-	if err != nil {
-		return nil, err
+	var errsList []error
+
+	switch {
+	case len(username) < 1:
+		errsList = append(errsList, errors.New("User must have a name"))
+	case len(password) < 8:
+	case !strings.ContainsAny(password, "123456789"):
+		errsList = append(errsList, errors.New(`User must have a password longer than 8 characters
+		and have numbers in it`))
+	case len(email) < 1:
+		errsList = append(errsList, errors.New("User must have an email"))
 	}
+
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	errsList = append(errsList, err)
+
+	res, err := u.Repo.NewUser(username, string(hashedPassword), email)
+	errsList = append(errsList, err)
+
+	if errResult := errors.Join(errsList...); errResult != nil {
+		return nil, errResult
+	}
+
 	return res, nil
 }
 

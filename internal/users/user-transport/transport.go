@@ -34,8 +34,8 @@ func (ut *UserTransport) HandleLogIn(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var success = fmt.Sprintf("Successful logging, welcome back, your personal token for another 15 minutes: %s",
-		token)
+	var success = fmt.Sprintf(`Successful logging, welcome back, your personal token for another 15 
+		minutes: %s`, token)
 	err = json.NewEncoder(w).Encode(success)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
